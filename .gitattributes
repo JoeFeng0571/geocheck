@@ -1,0 +1,2 @@
+# Store every file byte-for-byte so released SHA-256 hashes match.
+* -text
