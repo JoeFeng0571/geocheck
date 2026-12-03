@@ -45,9 +45,9 @@ SERIES = [("tra_0.5", "0.5 cm",   ORANGE, 1.55, (None, None),  0.000),
           ("tra_4.0", "4 cm",     GREY,   0.95, (1.1, 1.4),    0.016)]
 
 fig, (ax, axc) = plt.subplots(
-    2, 1, figsize=(3.30, 1.98), sharex=True,
-    gridspec_kw=dict(height_ratios=[7.4, 1.0], hspace=0.10))
-fig.subplots_adjust(left=0.165, right=0.815, bottom=0.185, top=0.925)
+    2, 1, figsize=(3.30, 1.68), sharex=True,
+    gridspec_kw=dict(height_ratios=[6.2, 1.0], hspace=0.12))
+fig.subplots_adjust(left=0.165, right=0.815, bottom=0.215, top=0.915)
 
 # ---------------- main panel: the data ----------------
 for key, lab, col, lw, dash, dy in SERIES:
