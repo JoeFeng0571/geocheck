@@ -196,11 +196,17 @@ Default paths point to a cloud container (`/root/autodl-tmp`); override with the
 `ALIGNPOSE` and `BOP_PATH` environment variables or the command-line arguments.
 
 ### Figures
-*Paper: Fig 1-3*
+*Paper: Fig 1-3 (main), supplementary PlaceAtYaw figure*
 
-- `code/fig_moment_hierarchy.py`  (sha256 `042a6fb593ab65b2`)
-- `code/fig_heldout_mechanism.py`  (sha256 `7f694da0cbaf5093`)
+- `code/fig_heldout_mechanism.py`  (sha256 `57c6cd0536d99e72`)  -- Fig 1
+- `code/fig_moment_hierarchy.py`  (sha256 `f62f118f52f6e564`)  -- Fig 2
+- `code/make_fig_alignpose.py`  (sha256 `7d947c6c5adbb522`)  -- Fig 3; reads
+  `code/results_alignpose_ap_full_analysis.json` (sha256 `902f251caacf3cb6`, the AlignPose
+  analysis file listed in the supplement)
 - `code/fig_placeyaw_boundary.py`  (sha256 `8f36149fc9d25d79`)
+
+Figures are drawn at their printed width, so every in-figure label is at least 9 pt as AAAI
+requires. Run the scripts from `code/` after creating a `figs/` folder there.
 
 ## Frozen protocols and amendments
 

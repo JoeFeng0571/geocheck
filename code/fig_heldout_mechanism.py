@@ -28,6 +28,7 @@ import matplotlib.lines as mlines
 
 C_TRUTH = "#9AA1AA"; C_OPT = "#D55E00"; C_HELD = "#0E7C7B"; C_ARR = "#CC3311"
 INK = "#20242a"; SUB = "#586069"
+C_OPT_T = "#B35000"  # text-only orange, WCAG contrast 5.2:1 on white
 rng = np.random.default_rng(3)
 
 L = np.array([[0, 0], [1.5, 0], [1.5, 0.45], [0.55, 0.45], [0.55, 1.15], [0, 1.15]])
@@ -73,8 +74,8 @@ plt.rcParams.update({"font.family": "serif",
                      "mathtext.fontset": "stix",
                      "pdf.fonttype": 42, "ps.fonttype": 42})
 # Title row and key row moved into the LaTeX caption; the panels keep the whole canvas.
-fig, (axL, axR) = plt.subplots(1, 2, figsize=(COLW, 1.34))
-fig.subplots_adjust(left=0.015, right=0.985, top=0.845, bottom=0.02, wspace=0.05)
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(COLW, 1.52))
+fig.subplots_adjust(left=0.015, right=0.985, top=0.775, bottom=0.02, wspace=0.05)
 
 allp = np.vstack([truthL, OhatL, optwL])
 xlo, xhi = allp[:, 0].min() - 0.22, allp[:, 0].max() + 0.22
@@ -104,8 +105,8 @@ BAR_Y = ylo + 0.13; BAR_X0 = xlo + 0.16; BAR_FULL = (xhi - xlo) - 0.32
 def resbar(ax, ratio, color):
     w = BAR_FULL * (ratio / ratio_held)
     for width, fc, z in ((BAR_FULL, "#eceef0", 6), (max(w, 0.07), color, 7)):
-        ax.add_patch(FancyBboxPatch((BAR_X0, BAR_Y - 0.045), width, 0.09,
-                                    boxstyle="round,pad=0,rounding_size=0.045",
+        ax.add_patch(FancyBboxPatch((BAR_X0, BAR_Y - 0.075), width, 0.15,
+                                    boxstyle="round,pad=0,rounding_size=0.075",
                                     fc=fc, ec="none", alpha=1.0 if z == 6 else 0.93, zorder=z))
 
 # ---------------- LEFT: OPTIMIZED (free re-fit) ----------------
@@ -117,7 +118,7 @@ g, t = OhatL.mean(0), optwL.mean(0)
 axL.annotate("", xy=(t[0], t[1] + 0.05), xytext=(g[0], g[1] + 0.05),
              arrowprops=dict(arrowstyle="-|>", color=C_OPT, lw=1.1, alpha=0.9,
                              connectionstyle="arc3,rad=0.32", mutation_scale=8), zorder=6)
-axL.text(t[0] + 0.30, t[1] + 0.30, "re-fit", fontsize=6.8, style="italic", color=C_OPT,
+axL.text(t[0] + 0.30, t[1] + 0.30, "re-fit", fontsize=9, style="italic", color=C_OPT_T,
          ha="center", va="bottom", zorder=9)
 pfill(axL, truthL, "none", "#6b7178", 0.95, 1.3, 7)
 err_arrows(axL, optwL, truthL)
@@ -134,22 +135,22 @@ resbar(axR, ratio_held, C_HELD)
 # badges: the number only -- no in-figure prose
 HALO = dict(fc="white", ec="none", alpha=0.78, pad=1.0)
 axL.text(0.965, 0.985, f"{ratio_opt:.1f}$\\times$", transform=axL.transAxes, ha="right", va="top",
-         fontsize=12.5, fontweight="bold", color=C_OPT, zorder=10, bbox=HALO)
+         fontsize=16.5, fontweight="bold", color=C_OPT_T, zorder=10, bbox=HALO)
 # one decimal, exactly as computed on the geometry drawn here (12.1x). Do NOT round
 # this to the paper's 12.4x: that number comes from the measured 3D sweep, not from
 # this 2D illustration, and forcing them to agree would falsify the figure's own value.
 axR.text(0.965, 0.985, f"{ratio_held:.1f}$\\times$", transform=axR.transAxes, ha="right", va="top",
-         fontsize=12.5, fontweight="bold", color=C_HELD, zorder=10, bbox=HALO)
+         fontsize=16.5, fontweight="bold", color=C_HELD, zorder=10, bbox=HALO)
 for ax in (axL, axR):                      # label ABOVE the bar, never on it
-    ax.text((xlo + xhi) / 2, ylo + 0.27, "residual on the wrong action", ha="center",
-            va="center", fontsize=6.4, color=SUB, zorder=9)
+    ax.text((xlo + xhi) / 2, ylo + 0.30, "wrong-action residual", ha="center",
+            va="center", fontsize=9, color=SUB, zorder=9)
 
-fig.text(0.265, 0.955, "OPTIMIZED · free re-fit", ha="center", fontsize=7.4,
-         fontweight="bold", color=C_OPT)
-fig.text(0.265, 0.885, "error absorbed → cannot rank", ha="center", fontsize=6.6, color=SUB)
-fig.text(0.735, 0.955, "HELD-OUT · no re-fit", ha="center", fontsize=7.4,
+fig.text(0.265, 0.925, "Optimized: free re-fit", ha="center", fontsize=9,
+         fontweight="bold", color=C_OPT_T)
+fig.text(0.265, 0.825, "error absorbed", ha="center", fontsize=9, color=SUB)
+fig.text(0.735, 0.925, "Held-out: no re-fit", ha="center", fontsize=9,
          fontweight="bold", color=C_HELD)
-fig.text(0.735, 0.885, "error exposed → ranks", ha="center", fontsize=6.6, color=SUB)
+fig.text(0.735, 0.825, "error exposed", ha="center", fontsize=9, color=SUB)
 
 out = __file__.rsplit(".", 1)[0]
 fig.savefig(out + ".pdf")
