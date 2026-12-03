@@ -1,0 +1,54 @@
+[
+  {
+    "k": 3,
+    "points": 8,
+    "stabilizer_order": 24,
+    "max_moment_diff_through_k": 3.885780586188048e-16,
+    "min_chamfer_over_20_rotations": 0.30447152949575285,
+    "max_moment_diff_through_k_plus_4": 0.10038610095208372,
+    "covariance_eigenvalues": [
+      0.333333333333,
+      0.333333333333,
+      0.333333333333
+    ]
+  },
+  {
+    "k": 5,
+    "points": 18,
+    "stabilizer_order": 12,
+    "max_moment_diff_through_k": 4.440892098500626e-16,
+    "min_chamfer_over_20_rotations": 0.21311719927076966,
+    "max_moment_diff_through_k_plus_4": 0.04571482088816273,
+    "covariance_eigenvalues": [
+      0.333333333333,
+      0.333333333333,
+      0.333333333333
+    ]
+  },
+  {
+    "k": 8,
+    "points": 45,
+    "stabilizer_order": 18,
+    "max_moment_diff_through_k": 4.440892098500626e-16,
+    "min_chamfer_over_20_rotations": 0.1770664863870951,
+    "max_moment_diff_through_k_plus_4": 0.004687169182754511,
+    "covariance_eigenvalues": [
+      0.333333333333,
+      0.333333333333,
+      0.333333333333
+    ]
+  },
+  {
+    "k": 12,
+    "points": 91,
+    "stabilizer_order": 26,
+    "max_moment_diff_through_k": 1.0824674490095276e-15,
+    "min_chamfer_over_20_rotations": 0.14366698066841824,
+    "max_moment_diff_through_k_plus_4": 0.00034573196774813353,
+    "covariance_eigenvalues": [
+      0.333333333333,
+      0.333333333333,
+      0.333333333333
+    ]
+  }
+]

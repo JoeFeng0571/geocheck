@@ -1,0 +1,157 @@
+# -*- coding: utf-8 -*-
+"""Teaser (core mechanism) -- v3, drawn AT TRUE PRINT SIZE.
+
+Two defects fixed relative to v1:
+
+ (1) SCALE.  v1 was authored at figsize 7.4in wide and then placed at \linewidth
+     in a 3.3in AAAI column, i.e. every glyph was shrunk to ~44% of its nominal
+     size: the 8.5pt in-figure text printed at ~3.8pt and the 10.8pt title at
+     ~4.8pt, well under the ~6pt floor. That -- not any "hand-drawn" styling --
+     is why the figure read as blurry/amateur. v3 is authored at 3.32in, the
+     actual column width, so a 7pt label prints as 7pt.
+
+ (2) ENCODING.  v1 drew per-point error arrows only in the RIGHT panel, so the
+     left panel never showed the residual it claims is 1.0x -- the absence read
+     as "arrows forgotten", not "error absorbed". v3 draws the SAME arrows and
+     the SAME residual bar in both panels; only their LENGTH differs. That is
+     the paper's claim, made visible.
+
+Real 2D rigid transforms + real Chamfer residual ratios (computed, printed).
+"""
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon, FancyBboxPatch
+from matplotlib.path import Path
+import matplotlib.lines as mlines
+
+C_TRUTH = "#9AA1AA"; C_OPT = "#D55E00"; C_HELD = "#0E7C7B"; C_ARR = "#CC3311"
+INK = "#20242a"; SUB = "#586069"
+rng = np.random.default_rng(3)
+
+L = np.array([[0, 0], [1.5, 0], [1.5, 0.45], [0.55, 0.45], [0.55, 1.15], [0, 1.15]])
+def fillpts(poly, nx=24, ny=24):
+    mn, mx = poly.min(0), poly.max(0)
+    X, Y = np.meshgrid(np.linspace(mn[0], mx[0], nx), np.linspace(mn[1], mx[1], ny))
+    P = np.column_stack([X.ravel(), Y.ravel()])
+    return P[Path(poly).contains_points(P)]
+O = fillpts(L)
+
+def rigid(deg, tx, ty):
+    a = np.deg2rad(deg); c, s = np.cos(a), np.sin(a)
+    return np.array([[c, -s], [s, c]]), np.array([tx, ty])
+def app(Rt, P): R, t = Rt; return P @ R.T + t
+
+T = rigid(16, 1.0, 0.6); cen = app(T, O).mean(0)
+truth  = app(T, O) + rng.normal(0, 0.006, O.shape)
+truthL = app(T, L)
+def err_about(P, deg, dx, dy, c):
+    R, _ = rigid(deg, 0, 0); return (P - c) @ R.T + c + np.array([dx, dy])
+Ohat  = err_about(app(T, O), 9, 0.323, 0.182, cen)
+OhatL = err_about(truthL,     9, 0.323, 0.182, cen)
+Ocorr = app(T, O)
+
+def procrustes(src, dst):
+    ms, md = src.mean(0), dst.mean(0); H = (src - ms).T @ (dst - md) / len(src)
+    U, _, Vt = np.linalg.svd(H); d = np.sign(np.linalg.det(Vt.T @ U.T))
+    R = Vt.T @ np.diag([1, d]) @ U.T; return R, md - R @ ms
+def chamfer(a, b):
+    return np.linalg.norm(a[:, None] - b[None], axis=2).min(1).mean()
+
+Rw, tw = procrustes(Ohat, truth);  optw = Ohat @ Rw.T + tw; optwL = OhatL @ Rw.T + tw
+Rc, tc = procrustes(Ocorr, truth); optc = Ocorr @ Rc.T + tc
+ratio_opt = chamfer(optw, truth) / chamfer(optc, truth)
+idx = rng.permutation(len(O)); held = idx[: len(O) // 2]
+ratio_held = chamfer(Ohat[held], truth) / chamfer(Ocorr[held], truth)
+print(f"opt ratio={ratio_opt:.2f}x   held ratio={ratio_held:.2f}x")
+
+# ---- authored at the TRUE placed width (AAAI single column = 3.32 in) ----
+COLW = 3.30
+plt.rcParams.update({"font.family": "serif",
+                     "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+                     "mathtext.fontset": "stix",
+                     "pdf.fonttype": 42, "ps.fonttype": 42})
+# Title row and key row moved into the LaTeX caption; the panels keep the whole canvas.
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(COLW, 1.34))
+fig.subplots_adjust(left=0.015, right=0.985, top=0.845, bottom=0.02, wspace=0.05)
+
+allp = np.vstack([truthL, OhatL, optwL])
+xlo, xhi = allp[:, 0].min() - 0.22, allp[:, 0].max() + 0.22
+ylo, yhi = allp[:, 1].min() - 0.60, allp[:, 1].max() + 0.20
+def style(ax):
+    ax.set_xlim(xlo, xhi); ax.set_ylim(ylo, yhi); ax.set_aspect("equal")
+    ax.set_xticks([]); ax.set_yticks([]); ax.set_facecolor("#fcfcfd")
+    for sp in ax.spines.values():
+        sp.set_edgecolor("#dcdfe3"); sp.set_linewidth(0.6)
+def pfill(ax, P, fc, ec, alpha, lw=1.3, z=3, ls="-"):
+    ax.add_patch(Polygon(P, closed=True, fc=fc, ec=ec, alpha=alpha, lw=lw, zorder=z, ls=ls,
+                         joinstyle="round"))
+
+def err_arrows(ax, src, dst):
+    """Identical encoding in BOTH panels: red per-point error, candidate -> truth."""
+    for k in range(len(src)):
+        if np.linalg.norm(dst[k] - src[k]) < 0.035:   # absorbed -> a dot, not a stub arrow
+            ax.plot([dst[k][0]], [dst[k][1]], marker="o", ms=2.2, mfc=C_ARR, mec="none",
+                    zorder=8, alpha=0.95)
+        else:
+            ax.annotate("", xy=dst[k], xytext=src[k],
+                        arrowprops=dict(arrowstyle="-|>", color=C_ARR, lw=1.25, alpha=0.95,
+                                        mutation_scale=7), zorder=8)
+
+# residual magnitude bar: identical scale in both panels; only the LENGTH differs
+BAR_Y = ylo + 0.13; BAR_X0 = xlo + 0.16; BAR_FULL = (xhi - xlo) - 0.32
+def resbar(ax, ratio, color):
+    w = BAR_FULL * (ratio / ratio_held)
+    for width, fc, z in ((BAR_FULL, "#eceef0", 6), (max(w, 0.07), color, 7)):
+        ax.add_patch(FancyBboxPatch((BAR_X0, BAR_Y - 0.045), width, 0.09,
+                                    boxstyle="round,pad=0,rounding_size=0.045",
+                                    fc=fc, ec="none", alpha=1.0 if z == 6 else 0.93, zorder=z))
+
+# ---------------- LEFT: OPTIMIZED (free re-fit) ----------------
+style(axL)
+pfill(axL, truthL, C_TRUTH, "#6b7178", 0.45, 1.3, 3)
+pfill(axL, OhatL, "none", C_OPT, 0.55, 1.0, 4, ls=(0, (3, 1.6)))
+pfill(axL, optwL, C_OPT, C_OPT, 0.30, 1.4, 5)
+g, t = OhatL.mean(0), optwL.mean(0)
+axL.annotate("", xy=(t[0], t[1] + 0.05), xytext=(g[0], g[1] + 0.05),
+             arrowprops=dict(arrowstyle="-|>", color=C_OPT, lw=1.1, alpha=0.9,
+                             connectionstyle="arc3,rad=0.32", mutation_scale=8), zorder=6)
+axL.text(t[0] + 0.30, t[1] + 0.30, "re-fit", fontsize=6.8, style="italic", color=C_OPT,
+         ha="center", va="bottom", zorder=9)
+pfill(axL, truthL, "none", "#6b7178", 0.95, 1.3, 7)
+err_arrows(axL, optwL, truthL)
+resbar(axL, ratio_opt, C_OPT)
+
+# ---------------- RIGHT: HELD-OUT (no re-fit) ----------------
+style(axR)
+pfill(axR, truthL, C_TRUTH, "#6b7178", 0.45, 1.3, 3)
+pfill(axR, OhatL, C_HELD, C_HELD, 0.38, 1.4, 5)
+pfill(axR, truthL, "none", "#6b7178", 0.95, 1.3, 7)
+err_arrows(axR, OhatL, truthL)
+resbar(axR, ratio_held, C_HELD)
+
+# badges: the number only -- no in-figure prose
+HALO = dict(fc="white", ec="none", alpha=0.78, pad=1.0)
+axL.text(0.965, 0.985, f"{ratio_opt:.1f}$\\times$", transform=axL.transAxes, ha="right", va="top",
+         fontsize=12.5, fontweight="bold", color=C_OPT, zorder=10, bbox=HALO)
+# one decimal, exactly as computed on the geometry drawn here (12.1x). Do NOT round
+# this to the paper's 12.4x: that number comes from the measured 3D sweep, not from
+# this 2D illustration, and forcing them to agree would falsify the figure's own value.
+axR.text(0.965, 0.985, f"{ratio_held:.1f}$\\times$", transform=axR.transAxes, ha="right", va="top",
+         fontsize=12.5, fontweight="bold", color=C_HELD, zorder=10, bbox=HALO)
+for ax in (axL, axR):                      # label ABOVE the bar, never on it
+    ax.text((xlo + xhi) / 2, ylo + 0.27, "residual on the wrong action", ha="center",
+            va="center", fontsize=6.4, color=SUB, zorder=9)
+
+fig.text(0.265, 0.955, "OPTIMIZED · free re-fit", ha="center", fontsize=7.4,
+         fontweight="bold", color=C_OPT)
+fig.text(0.265, 0.885, "error absorbed → cannot rank", ha="center", fontsize=6.6, color=SUB)
+fig.text(0.735, 0.955, "HELD-OUT · no re-fit", ha="center", fontsize=7.4,
+         fontweight="bold", color=C_HELD)
+fig.text(0.735, 0.885, "error exposed → ranks", ha="center", fontsize=6.6, color=SUB)
+
+out = __file__.rsplit(".", 1)[0]
+fig.savefig(out + ".pdf")
+fig.savefig(out + ".png", dpi=400)
+print("saved at true column width %.2f in" % COLW)
