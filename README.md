@@ -9,7 +9,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 ## Experiment index
 
 ### Theory: machine checks for Prop 1-3, double coset, restriction monotonicity
-*Paper: Sec 3, Supp 2*
+*Paper: Sec 3, Supp 3*
 
 - `code/test_theory_boundaries.py`  (sha256 `d8210f7cab52301f`)
 - `code/test_refit_invariance.py`  (sha256 `91cc9d8355d08cfa`)
@@ -32,7 +32,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 - `code/test_tyol_replication.py`  (sha256 `91e0ba9fe424df39`)
 
 ### T-LESS SAM2 mask-deprivileged sensitivity
-*Paper: Sec 5.5*
+*Paper: Sec 5.2, Supp 14*
 
 - `code/tless_sam2_precheck.py`  (sha256 `a7576fe6959c3e8d`)
 - `code/tless_sam2_arm.py`  (sha256 `5d9e4f0118b4a6f4`)
@@ -51,11 +51,15 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 *Paper: Sec 5.6*
 
 - `code/analyze_ove6d_dose.py`  (sha256 `26c5006ce676989f`)
+- `code/ove6d_dose_runner.py`  (sha256 `c1a9cdb9fa031c8c`)
+- `code/ove6d_apply_patches.py`  (sha256 `c01be992041d2027`)
+- `code/ove6d_build_codebook.py`  (sha256 `7afc8a8a290c8a80`)
 
 ### Off-the-shelf SimpleICP refit collapse artifact
-*Paper: Sec 5.6*
+*Paper: Abstract and Sec 1 (seven-hypothesis tie), Supp 3.2*
 
 - `code/offtheshelf_refit_audit.py`  (sha256 `3819ff641726cce4`)
+- `code/results_20260721_offtheshelf_refit.json`  (sha256 `927674ddaddecd47`)  -- artifact named in Supp 3.2
 - `code/test_offtheshelf_refit_audit.py`  (sha256 `94956bd080033530`)
 
 ### Six-class verifiability predictor (failed factorial)
@@ -73,6 +77,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 *Paper: Sec 5.5*
 
 - `code/analyze_local_sensitivity.py`  (sha256 `43788bff5f289055`)
+- `code/results_20260720_local_sensitivity.json`  (sha256 `996cb41387539a88`)  -- artifact named in Supp 21
 - `code/safety_power.py`  (sha256 `f568d3a4c1323cbb`)
 - `code/test_safety_power.py`  (sha256 `aaf65b2eadf0f716`)
 
@@ -111,6 +116,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 
 - `code/placeyaw_bc.py`  (sha256 `3ceb6d7dc89a8f2b`)
 - `code/placeyaw_bc_ee.py`  (sha256 `33fa0a28524f4186`)
+- `code/placeyaw_bc_ee_full_s9_16.json`  (sha256 `3662597e89731641`)  -- prospective seeds 9-16, named in Supp 9.3
 - `code/placeyaw_bc_bias.py`  (sha256 `2037f3d9740f2498`)
 - `code/placeyaw_bc_audit.py`  (sha256 `e0a04ab72ddc9c1b`)
 - `code/placeyaw_bc_grade.py`  (sha256 `3f3dcfd8a674d719`)
@@ -119,13 +125,13 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 - `code/placeyaw_audit_conv.py`  (sha256 `d9b3489f857947d8`)
 
 ### Official Demo-SCORE comparator
-*Paper: Sec 5.3*
+*Paper: Sec 5.3, Supp 9.5*
 
 - `code/placeyaw_demoscore_official.py`  (sha256 `75441e0fb5088ec1`)
 - `code/test_placeyaw_demoscore_official.py`  (sha256 `033da67186abcff9`)
 
 ### Goal-conditioned curator control (G0 placebo / G1 goal / G2 full obs)
-*Paper: Sec 5.3, Supp 9.5*
+*Paper: Sec 5.3, Supp 9.6*
 
 - `code/placeyaw_goalcond.py`  (sha256 `3fba9f17d71a0656`)
 
@@ -138,7 +144,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 - `code/autodl_v3_pi3_camera_probe.py`  (sha256 `a285696ad84d06cb`)
 
 ### Merged-object contamination stress test
-*Paper: Supp 8.4*
+*Paper: Supp 9.4*
 
 - `code/multimover_contam.py`  (sha256 `71e7980e519f72c7`)
 
@@ -153,7 +159,7 @@ bundle is rebuilt by a script that refuses to write if any such pattern is found
 - `code/benchmark_readouts.py`  (sha256 `dca4e40feac5665f`)
 
 ### Capacity sweep locating the G1 anomaly (post-hoc diagnostic)
-*Paper: Supp 9.5*
+*Paper: Supp 9.6*
 
 - `code/placeyaw_capacity.py`  (sha256 `fe312625e68fcd94`)
 
@@ -183,6 +189,7 @@ disclosed in the supplement; the hashes above identify the released versions tha
 *Paper: Sec 3, Prop 3*
 
 - `code/prop3_orbit_tdesign.py`  (sha256 `1ed9a6b56608d8b5`)  (exploratory, no protocol)
+- `code/prop3_orbit_tdesign_results.json`  (sha256 `5f9934cd9f2cfdfb`)
 
 ### AlignPose post-refinement selector collapse
 *Paper: Sec 5.6*
@@ -195,15 +202,39 @@ disclosed in the supplement; the hashes above identify the released versions tha
 Default paths point to a cloud container (`/root/autodl-tmp`); override with the
 `ALIGNPOSE` and `BOP_PATH` environment variables or the command-line arguments.
 
+### Fine-angle resolution sensitivity (10 degrees)
+*Paper: Sec 5.2, Supp 16*
+
+- `code/run_fine_angle.py`  (sha256 `4976e2313282a0e9`)
+
+### Stabilizer measurement (symmetry-axis versus generic rotation)
+*Paper: Sec 5.2, Supp 17*
+
+- `code/measure_stabilizer_blindness.py`  (sha256 `dbe631d01097e00f`)
+
+### Shared modules
+*Paper: none directly*
+
+Scripts above import helpers from these files. The experiments they were first written for
+are not reported in the paper.
+
+- `code/run_dexycb_boundary.py`  (sha256 `bed0869afd88816d`)
+- `code/analyze_dexycb_boundary.py`  (sha256 `f4fee270dff412f0`)
+- `code/geocheck_select.py`  (sha256 `7fea1707c87af4e6`)
+- `code/geocheck_atlas.py`  (sha256 `cb185ba169fe117d`)
+- `code/render_controlled.py`  (sha256 `d16194e5046fc1f0`)
+- `code/rrc2020_reconstruction_quality.py`  (sha256 `fe2d12eab50cf6ea`)
+- `code/qualify_rrc2020_archive.py`  (sha256 `ad85b72814b3a8d3`)
+
 ### Figures
 *Paper: Fig 1-3 (main), supplementary PlaceAtYaw figure*
 
-- `code/fig_heldout_mechanism.py`  (sha256 `57c6cd0536d99e72`)  -- Fig 1
-- `code/fig_moment_hierarchy.py`  (sha256 `f62f118f52f6e564`)  -- Fig 2
+- `code/fig_heldout_mechanism.py`  (sha256 `7e9bfbd4988b4acc`)  -- Fig 1
+- `code/fig_moment_hierarchy.py`  (sha256 `06ec544b702637ce`)  -- Fig 2
 - `code/make_fig_alignpose.py`  (sha256 `bdf15606b7a32512`)  -- Fig 3; reads
   `code/results_alignpose_ap_full_analysis.json` (sha256 `902f251caacf3cb6`, the AlignPose
   analysis file listed in the supplement)
-- `code/fig_placeyaw_boundary.py`  (sha256 `8f36149fc9d25d79`)
+- `code/fig_placeyaw_boundary.py`  (sha256 `243a7e25d4c2de69`)
 
 Figures are drawn at their printed width, so every in-figure label is at least 9 pt as AAAI
 requires. Run the scripts from `code/` after creating a `figs/` folder there.
@@ -232,6 +263,7 @@ Preregistrations referenced by the paper, in the state they were frozen.
 - `protocols/TYOL_EXTERNAL_CODE_FREEZE_20260720.md`
 - `protocols/TYOL_EXECUTION_FREEZE_20260720.md`
 - `protocols/PROTOCOL_TLESS_RGBONLY_20261025.md` (+ `.sha256` freeze record)
+- `protocols/PREREG_FINE_ANGLE_20260722.md`
 - `protocols/PREREG_ALIGNPOSE_20260722.md`
 - `protocols/PREREG_ALIGNPOSE_AMENDMENT_1_20260725.md`
 - `protocols/PREREG_ALIGNPOSE_AMENDMENT_2_20260725.md`

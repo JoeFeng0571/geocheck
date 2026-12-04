@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Teaser (core mechanism) -- v3, drawn AT TRUE PRINT SIZE.
+r"""Teaser (core mechanism) -- v3, drawn AT TRUE PRINT SIZE.
 
 Two defects fixed relative to v1:
 
@@ -69,6 +69,8 @@ print(f"opt ratio={ratio_opt:.2f}x   held ratio={ratio_held:.2f}x")
 
 # ---- authored at the TRUE placed width (AAAI single column = 3.32 in) ----
 COLW = 3.30
+import os
+YTOP = float(os.environ.get("YTOP", 0.40)); RFX = float(os.environ.get("RFX", -0.50)); RFY = float(os.environ.get("RFY", 0.75))
 plt.rcParams.update({"font.family": "serif",
                      "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
                      "mathtext.fontset": "stix",
@@ -79,7 +81,7 @@ fig.subplots_adjust(left=0.015, right=0.985, top=0.775, bottom=0.02, wspace=0.05
 
 allp = np.vstack([truthL, OhatL, optwL])
 xlo, xhi = allp[:, 0].min() - 0.22, allp[:, 0].max() + 0.22
-ylo, yhi = allp[:, 1].min() - 0.60, allp[:, 1].max() + 0.20
+ylo, yhi = allp[:, 1].min() - 0.60, allp[:, 1].max() + YTOP
 def style(ax):
     ax.set_xlim(xlo, xhi); ax.set_ylim(ylo, yhi); ax.set_aspect("equal")
     ax.set_xticks([]); ax.set_yticks([]); ax.set_facecolor("#fcfcfd")
@@ -118,7 +120,7 @@ g, t = OhatL.mean(0), optwL.mean(0)
 axL.annotate("", xy=(t[0], t[1] + 0.05), xytext=(g[0], g[1] + 0.05),
              arrowprops=dict(arrowstyle="-|>", color=C_OPT, lw=1.1, alpha=0.9,
                              connectionstyle="arc3,rad=0.32", mutation_scale=8), zorder=6)
-axL.text(t[0] + 0.30, t[1] + 0.30, "re-fit", fontsize=9, style="italic", color=C_OPT_T,
+axL.text(t[0] + RFX, t[1] + RFY, "re-fit", fontsize=9, style="italic", color=C_OPT_T,
          ha="center", va="bottom", zorder=9)
 pfill(axL, truthL, "none", "#6b7178", 0.95, 1.3, 7)
 err_arrows(axL, optwL, truthL)
@@ -142,8 +144,10 @@ axL.text(0.965, 0.985, f"{ratio_opt:.1f}$\\times$", transform=axL.transAxes, ha=
 axR.text(0.965, 0.985, f"{ratio_held:.1f}$\\times$", transform=axR.transAxes, ha="right", va="top",
          fontsize=16.5, fontweight="bold", color=C_HELD, zorder=10, bbox=HALO)
 for ax in (axL, axR):                      # label ABOVE the bar, never on it
-    ax.text((xlo + xhi) / 2, ylo + 0.30, "wrong-action residual", ha="center",
-            va="center", fontsize=9, color=SUB, zorder=9)
+    # va="baseline" + explicit gap: descenders (g) must clear the bar top
+    # (BAR_Y + 0.075); the gap is checked numerically below.
+    ax.text((xlo + xhi) / 2, BAR_Y + 0.075 + 0.13, "wrong-action residual", ha="center",
+            va="baseline", fontsize=9, color=SUB, zorder=9)
 
 fig.text(0.265, 0.925, "Optimized: free re-fit", ha="center", fontsize=9,
          fontweight="bold", color=C_OPT_T)
@@ -151,6 +155,37 @@ fig.text(0.265, 0.825, "error absorbed", ha="center", fontsize=9, color=SUB)
 fig.text(0.735, 0.925, "Held-out: no re-fit", ha="center", fontsize=9,
          fontweight="bold", color=C_HELD)
 fig.text(0.735, 0.825, "error exposed", ha="center", fontsize=9, color=SUB)
+
+# ---- overlap guard: every text bbox must be disjoint from bars / other texts ----
+fig.canvas.draw(); _r = fig.canvas.get_renderer()
+_texts = [t for ax in (axL, axR) for t in ax.texts] + list(fig.texts)
+_boxes = [(t.get_text(), t.get_window_extent(_r)) for t in _texts if t.get_text()]
+_bars = [p.get_window_extent(_r) for ax in (axL, axR) for p in ax.patches
+         if isinstance(p, FancyBboxPatch)]
+for name, bb in _boxes:
+    for pb in _bars:
+        assert not bb.overlaps(pb), f"text {name!r} overlaps residual bar"
+for i, (n1, b1) in enumerate(_boxes):
+    for n2, b2 in _boxes[i + 1:]:
+        assert not b1.overlaps(b2), f"text {n1!r} overlaps {n2!r}"
+# text must not sit on any drawn outline (sampled densely along every polygon edge)
+def _edge_px(ax, P):
+    Q = np.vstack([P, P[:1]]); pts = []
+    for a, b in zip(Q[:-1], Q[1:]):
+        for u in np.linspace(0, 1, 60): pts.append(a + u * (b - a))
+    return ax.transData.transform(np.array(pts))
+_outl = [(axL, truthL), (axL, OhatL), (axL, optwL), (axR, truthL), (axR, OhatL)]
+for ax in (axL, axR):
+    for t in ax.texts:
+        if not t.get_text(): continue
+        bb = t.get_window_extent(_r)
+        if t.get_bbox_patch() is not None: bb = t.get_bbox_patch().get_window_extent(_r)
+        for a2, P in _outl:
+            if a2 is not ax: continue
+            E = _edge_px(ax, P)
+            hit = ((E[:, 0] > bb.x0 - 2) & (E[:, 0] < bb.x1 + 2) & (E[:, 1] > bb.y0 - 2) & (E[:, 1] < bb.y1 + 2)).sum()
+            assert hit == 0, f"text {t.get_text()!r} touches a shape outline ({hit} px samples)"
+print("overlap guard: OK")
 
 out = __file__.rsplit(".", 1)[0]
 fig.savefig(out + ".pdf")

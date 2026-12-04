@@ -140,19 +140,26 @@ D = 0.13
 ax.axhline(0.5, color=SUB, lw=0.8, ls="--", zorder=1)
 ax.text(3.42, 0.492, "exact tie (predicted)", va="top", ha="right", color=SUB, fontsize=9)
 
-for vals, ci, color, dxx, name in ((tless, tless_ci, C_TEAL, -D, "T-LESS"),
-                                   (tyol, tyol_ci, C_ORANGE, +D, "TYO-L")):
+# Marker SHAPE also separates the datasets: teal and orange have nearly the same gray level,
+# and AAAI requires figures to be decipherable without color.
+for vals, ci, color, dxx, name, mk in ((tless, tless_ci, C_TEAL, -D, "T-LESS", "o"),
+                                       (tyol, tyol_ci, C_ORANGE, +D, "TYO-L", "s")):
     m = ~np.isnan(vals)
     tie = m & (vals == 0.5)
     meas = m & (vals != 0.5)
     ax.errorbar(x[meas] + dxx, vals[meas],
                 yerr=[vals[meas] - ci[meas, 0], ci[meas, 1] - vals[meas]],
-                fmt="o", ms=4.6, color=color, elinewidth=1.0, capsize=2.2,
+                fmt=mk, ms=4.6, color=color, elinewidth=1.0, capsize=2.2,
                 capthick=1.0, zorder=5, label=name)
-    ax.plot(x[tie] + dxx, vals[tie], "o", ms=4.6, mfc="white", mec=color,
+    ax.plot(x[tie] + dxx, vals[tie], mk, ms=4.6, mfc="white", mec=color,
             mew=1.3, zorder=5)
     for xi, vi, lo, hi in zip(x[meas], vals[meas], ci[meas, 0], ci[meas, 1]):
-        if color == C_ORANGE:
+        if color == C_ORANGE and xi == x[-1]:
+            # rightmost point: a left-aligned label ran past the figure edge and was
+            # clipped ("1.000" -> "1.00"); centre it above the marker instead.
+            ax.text(xi + dxx, vi + 0.022, fmt_val(vi),
+                    ha="center", va="bottom", color=C_ORANGE_T, fontsize=9)
+        elif color == C_ORANGE:
             ax.text(xi + dxx + 0.07, min(hi + 0.018, 1.045), fmt_val(vi),
                     ha="left", va="bottom", color=C_ORANGE_T, fontsize=9)
         else:
@@ -177,6 +184,18 @@ ax.set_title("(b)  Measured accuracy", loc="left", fontsize=9, weight="bold",
              color=INK, pad=4)
 ax.text(0.98, 0.40, "95% scene-cluster\nbootstrap CIs", transform=ax.transAxes,
         ha="right", va="center", fontsize=9, color=SUB, linespacing=1.1)
+
+# ---- guard: every label lies fully inside the canvas and no two labels overlap ----
+fig.canvas.draw(); _r = fig.canvas.get_renderer(); _fb = fig.bbox
+_T = [t for a in fig.axes for t in a.texts if t.get_text().strip()] +      [t for a in fig.axes if a.axison for t in a.get_xticklabels() + a.get_yticklabels() if t.get_text() and t.get_visible()] +      [a.title for a in fig.axes if a.get_title(loc="left")] + list(fig.texts)
+_B = [(t.get_text(), t.get_window_extent(_r)) for t in _T]
+for n, b in _B:
+    assert b.x0 >= _fb.x0 and b.x1 <= _fb.x1 and b.y0 >= _fb.y0 and b.y1 <= _fb.y1,         f"label {n!r} is clipped by the figure edge"
+for i, (n1, b1) in enumerate(_B):
+    for n2, b2 in _B[i + 1:]:
+        if n1 != "·" and n2 != "·":
+            assert not b1.overlaps(b2), f"label {n1!r} overlaps {n2!r}"
+print("label guard: OK")
 
 fig.savefig("figs/fig_moment_hierarchy.pdf")
 fig.savefig("figs/fig_moment_hierarchy.png", dpi=240)
